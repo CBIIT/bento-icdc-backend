@@ -86,7 +86,7 @@ BENTO_NO_LOG=1 .venv/bin/python es_loader.py \
 ```sh
 curl -X PUT http://localhost:9200/external_data \
   -H 'Content-Type: application/json' \
-  -d '{"settings":{"number_of_replicas":0},"mappings":{"properties":{"clinical_study_designation":{"type":"keyword"}}}}'
+  -d '{"settings":{"number_of_replicas":0},"mappings":{"properties":{"clinical_study_designation":{"type":"keyword"},"timestamp":{"type":"date"},"CRDCLinks":{"type":"nested","properties":{"repository":{"type":"keyword"},"url":{"type":"keyword"},"metadata":{"type":"object"}}},"numberOfCRDCNodes":{"type":"integer"},"numberOfImageCollections":{"type":"integer"}}}}'
 ```
 
 ## 4. Configure and run the backend
