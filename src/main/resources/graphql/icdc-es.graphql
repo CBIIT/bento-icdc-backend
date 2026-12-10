@@ -318,7 +318,27 @@ schema {
   query: QueryType
 }
 
+type JBrowseReference {
+  study_code: String
+  file_format: String
+  reference_id: String
+  reference_assembly: String
+  reference_distribution: String
+  mapping_status: String
+  browser_support_status: String
+  initial_region: String
+  status: String
+  error_type: String
+  inspected_file_uuid: [String]
+}
+
 type QueryType {
+  jbrowseReferences(
+    study_code: [String!]
+    file_format: [String!]
+    first: Int! = 100
+    offset: Int! = 0
+  ): [JBrowseReference!]
   searchCases(
     case_ids: [String] = []
     program: [String] = []
