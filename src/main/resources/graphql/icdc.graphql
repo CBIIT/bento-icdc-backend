@@ -1917,7 +1917,7 @@ type QueryType {
     ): [FileOverview] @cypher(
       statement: """
         MATCH (f:file)
-        WHERE file_name = [""] OR file_name IS NULL OR f.file_name IN file_name
+        WHERE $file_name = [""] OR $file_name IS NULL OR f.file_name IN $file_name
         MATCH (f)-[:of_sample|of_case*1..2]->(c:case)
         MATCH (c)-[:member_of*1..3]->(study:study)
         WHERE study.clinical_study_designation IS NOT NULL
@@ -1925,7 +1925,7 @@ type QueryType {
           f.file_name AS file_name,
           f.uuid AS file_uuid,
           study.clinical_study_designation AS study_code,
-          order_by
+          $order_by AS order_by
         ORDER BY CASE order_by
           WHEN 'file_name' THEN file_name
           WHEN 'file_uuid' THEN file_uuid
@@ -1946,7 +1946,7 @@ type QueryType {
     ): [FileOverview] @cypher(
       statement: """
         MATCH (f:file)
-        WHERE file_name = [""] OR file_name IS NULL OR f.file_name IN file_name
+        WHERE $file_name = [""] OR $file_name IS NULL OR f.file_name IN $file_name
         MATCH (f)-[:of_sample|of_case*1..2]->(c:case)
         MATCH (c)-[:member_of*1..3]->(study:study)
         WHERE study.clinical_study_designation IS NOT NULL
@@ -1954,13 +1954,13 @@ type QueryType {
           f.file_name AS file_name,
           f.uuid AS file_uuid,
           study.clinical_study_designation AS study_code,
-          order_by
+          $order_by AS order_by
         ORDER BY CASE order_by
           WHEN 'file_name' THEN file_name
           WHEN 'file_uuid' THEN file_uuid
           ELSE file_name
-        END END DESC
-        RETURN {
+        END DESC
+        RETURN {  
           file_name: file_name,
           file_uuid: file_uuid,
           study_code: study_code

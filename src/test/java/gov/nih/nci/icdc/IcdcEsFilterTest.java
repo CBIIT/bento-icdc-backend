@@ -22,8 +22,10 @@ class IcdcEsFilterTest {
     private IcdcEsFilter filter;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
         service = mock(ESService.class);
+        doCallRealMethod().when(service).collectPage(
+            any(JsonObject.class), any(String[][].class), isNull(), anyInt(), eq(0));
         filter = new IcdcEsFilter(service);
         filter.esService = service;
     }
