@@ -1091,3 +1091,30 @@ Indices:
         type: integer
       numberOfImageCollections:
         type: integer
+
+  - index_name: reference
+    type: reference
+    source_index: files
+    mapping:
+      study_code:
+        type: keyword
+      file_format:
+        type: keyword
+      status:
+        type: keyword
+      error_type:
+        type: keyword
+      reference_assembly:
+        type: keyword
+      reference_distribution:
+        type: keyword
+      reference_id:
+        type: keyword
+      mapping_status:
+        type: keyword
+      browser_support_status:
+        type: keyword
+      initial_region:
+        type: keyword
+      inspected_file_uuid:
+        type: keyword

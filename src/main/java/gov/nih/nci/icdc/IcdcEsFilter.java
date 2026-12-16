@@ -125,6 +125,7 @@ public class IcdcEsFilter extends AbstractPrivateESDataFetcher {
         return RuntimeWiring.newRuntimeWiring()
                 .type(newTypeWiring("QueryType")
                         // .dataFetchers(yamlQueryFactory.createYamlQueries(Const.ES_ACCESS_TYPE.PRIVATE))
+                        .dataFetcher("jbrowseReferences", env -> jbrowseReferences(env.getArguments()))
                         .dataFetcher("searchCases", env -> {
                             Map<String, Object> args = env.getArguments();
                             return searchCases(args);
@@ -654,6 +655,50 @@ public class IcdcEsFilter extends AbstractPrivateESDataFetcher {
         );
 
         return overview(FILES_END_POINT, formattedParams, PROPERTIES, defaultSort, mapping);
+    }
+
+    public List<Map<String, Object>> jbrowseReferences(Map<String, Object> params) throws IOException {
+        int first = (int) params.getOrDefault(PAGE_SIZE, 100);
+        int offset = (int) params.getOrDefault(OFFSET, 0);
+        if (first < 1 || first > ESService.MAX_ES_SIZE || offset < 0
+                || offset > ESService.MAX_ES_SIZE - first) {
+            throw new IllegalArgumentException("Require first > 0, offset >= 0 and first + offset <= 10000");
+        }
+        List<Object> filters = new ArrayList<>();
+        for (String field : List.of("study_code", "file_format")) {
+            Object value = params.get(field);
+            if (value != null) {
+                filters.add(Map.of("terms", Map.of(field, value)));
+            }
+        }
+        String[][] properties = {
+            {"study_code", "study_code"}, {"file_format", "file_format"},
+            {"reference_id", "reference_id"}, {"reference_assembly", "reference_assembly"},
+            {"reference_distribution", "reference_distribution"}, {"mapping_status", "mapping_status"},
+            {"browser_support_status", "browser_support_status"}, {"initial_region", "initial_region"},
+            {"status", "status"}, {"error_type", "error_type"},
+            {"inspected_file_uuid", "inspected_file_uuid"}
+        };
+        Request request = new Request("GET", "/reference/_search");
+        request.setJsonEntity(gson.toJson(Map.of(
+            "query", Map.of("bool", Map.of("filter", filters)),
+            "sort", List.of(Map.of("study_code", "asc"), Map.of("file_format", "asc")),
+            "size", first, "from", offset,
+            "_source", Arrays.stream(properties).map(property -> property[1]).collect(Collectors.toList())
+        )));
+        JsonObject response = esService.send(request);
+        if (response.get("timed_out").getAsBoolean()
+                || response.getAsJsonObject("_shards").get("failed").getAsInt() > 0) {
+            throw new IOException("OpenSearch returned incomplete JBrowse reference results");
+        }
+        List<Map<String, Object>> references = esService.collectPage(response, properties, first);
+        for (Map<String, Object> reference : references) {
+            Object uuid = reference.get("inspected_file_uuid");
+            if (uuid instanceof String) {
+                reference.put("inspected_file_uuid", List.of(uuid));
+            }
+        }
+        return references;
     }
 
     private List<Map<String, Object>> overview(String endpoint, Map<String, Object> params, String[][] properties, String defaultSort, Map<String, String> mapping) throws IOException {

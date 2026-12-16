@@ -12,6 +12,40 @@ The Bento Backend can be found in this Github Repository: [Bento Backend](https:
 *   The Neo4j database containing the Bento data has been initialized and is running
 
 ## Configuration
+### JBrowse reference summaries
+
+POST to `/v1/graphql/` to retrieve the stored summaries from the OpenSearch
+`reference` index:
+
+```graphql
+{
+  jbrowseReferences(study_code: ["ORGANOIDS01"], file_format: ["BAM"], first: 100, offset: 0) {
+    study_code
+    file_format
+    reference_id
+    reference_assembly
+    reference_distribution
+    mapping_status
+    browser_support_status
+    initial_region
+    status
+    error_type
+    inspected_file_uuid
+  }
+}
+```
+
+Omit filters to retrieve all study/format groups; an empty filter list matches
+none. Results are ordered by study and format. The default page size is 100;
+`first` must be positive, `offset` nonnegative, and their sum at most 10,000.
+An empty result is an empty list; OpenSearch errors and incomplete results are
+surfaced as GraphQL errors. `inspected_file_uuid` is always a list when present,
+including for older documents containing a single UUID.
+
+This query returns indexed values unchanged. It does not fetch the catalog,
+assign default references, apply study-specific unresolved references, join file
+URLs, or infer initial locations. Those request-time policies are a later step.
+
 The following file will need to be edited to configure the Bento Backend Code to work within a Bento based application:
 
 **````src/main/resources/application.properties````**
